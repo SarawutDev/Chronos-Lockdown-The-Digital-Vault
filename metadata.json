@@ -1,0 +1,7 @@
+{
+  "name": "Chronos Lockdown: The Digital Vault",
+  "description": "A high-stakes digital escape room experience. Crack the 4-digit sequence to bypass the security lockdown using cryptic hints from the AI Game Master.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

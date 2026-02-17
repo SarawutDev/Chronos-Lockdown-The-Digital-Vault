@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CASE FILE #4296 // ESCAPE ROOM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Creepster&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --folder-base: #b0956b;
+            --paper-base: #e6e2d3;
+        }
+        body {
+            background-color: #050505;
+            background-image: 
+                url('https://www.transparenttextures.com/patterns/dark-leather.png'),
+                radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), transparent 0%, rgba(0,0,0,1) 50%);
+            color: #d1d5db;
+            font-family: 'Courier Prime', monospace;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            cursor: none;
+            transition: background-color 2s ease;
+        }
+
+        body.is-success {
+            background-color: #f4f4f5;
+            background-image: none;
+            cursor: auto;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                cursor: auto;
+                overflow-y: auto;
+                background-image: radial-gradient(circle at center, transparent 20%, rgba(0,0,0,0.95) 80%);
+            }
+            .flashlight, .custom-cursor { display: none !important; }
+        }
+
+        .flashlight {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            background: radial-gradient(circle 220px at var(--mouse-x, 50%) var(--mouse-y, 50%), transparent 0%, rgba(0,0,0,1) 100%);
+            z-index: 100;
+            transition: opacity 1.5s ease;
+        }
+
+        body.is-success .flashlight {
+            opacity: 0;
+        }
+
+        .custom-cursor {
+            position: fixed;
+            width: 12px; height: 12px;
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 101;
+            transform: translate(-50%, -50%);
+            background: rgba(255,255,255,0.2);
+            box-shadow: 0 0 15px rgba(255,255,255,0.2);
+        }
+
+        body.is-success .custom-cursor {
+            display: none;
+        }
+
+        .manila-folder {
+            background-color: var(--folder-base);
+            background-image: url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.9);
+            transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            perspective: 1500px;
+        }
+
+        .folder-open {
+            transform: scale(1.1) rotateX(5deg) translateY(-20px);
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.2);
+        }
+
+        .paper-stack {
+            background-color: var(--paper-base);
+            background-image: url('https://www.transparenttextures.com/patterns/natural-paper.png');
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* 3D Flip Utility */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+
+        @keyframes blood-flash {
+            0% { opacity: 0; }
+            50% { opacity: 0.6; background-color: #500; }
+            100% { opacity: 0; }
+        }
+        .error-flash {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            pointer-events: none;
+            animation: blood-flash 0.5s ease-out;
+        }
+
+        @keyframes light-burst {
+            0% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1.2); }
+            100% { opacity: 0; transform: scale(1.5); }
+        }
+        .success-light-burst {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, #fff 0%, transparent 70%);
+            z-index: 150;
+            pointer-events: none;
+            animation: light-burst 2s ease-out forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0); }
+            10%, 30%, 50%, 70%, 90% { transform: translate(-8px, 0); }
+            20%, 40%, 60%, 80% { transform: translate(8px, 0); }
+        }
+        .shake-active { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+
+        .font-horror { font-family: 'Creepster', cursive; }
+        .font-typewriter { font-family: 'Special Elite', cursive; }
+
+        .blood-splatter-ui {
+            position: absolute;
+            background: #4a0000;
+            filter: blur(10px);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.4",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
+    "@google/genai": "https://esm.sh/@google/genai@^1.41.0",
+    "react/": "https://esm.sh/react@^19.2.4/"
+  }
+}
+</script>
+</head>
+<body>
+    <div class="flashlight"></div>
+    <div class="custom-cursor" id="cursor"></div>
+    <div id="root"></div>
+    <script type="module" src="index.tsx"></script>
+    <script>
+        document.addEventListener('mousemove', e => {
+            if (document.body.classList.contains('is-success')) return;
+            const x = e.clientX;
+            const y = e.clientY;
+            document.body.style.setProperty('--mouse-x', x + 'px');
+            document.body.style.setProperty('--mouse-y', y + 'px');
+            const cursor = document.getElementById('cursor');
+            if (cursor) {
+                cursor.style.left = x + 'px';
+                cursor.style.top = y + 'px';
+            }
+        });
+    </script>
+</body>
+</html>
